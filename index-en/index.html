@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="计算巢是阿里云开放给企业应用服务商的服务管理平台。服务商能够在计算巢上发布私有化部署服务，为其客户提供云上软件一键部署的能力；同时也支持全托管模式的服务，赋能服务商托管其客户资源。">
+  <title>English - Aliyun 计算巢 x Tianji</title>
+
+  <link rel="shortcut icon" href="../img/favicon.ico">
+
+  <link rel="stylesheet" href="https://unpkg.com/purecss@1.0.0/build/pure-min.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  
+
+  
+
+  
+  
+
+  
+    <script src="../search/main.js"></script>
+  
+
+  
+
+  <script src="../js/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</head>
+
+<body>
+  <div class="container">
+    <div class="nav">
+      <div class="nav-inner">
+        <div class="logo">
+          <img src="./img/logo-2x.png">
+        </div>
+        <div class="nav-list">
+          <ul>
+          
+              <li><a href="#tianji-compute-nest-deployment-guide">Tianji Compute Nest Deployment Guide</a></li>
+              
+                  <li><a href="#about-the-service">About the Service</a></li>
+                  
+              
+                  <li><a href="#billing">Billing</a></li>
+                  
+              
+                  <li><a href="#ram-permissions">RAM Permissions</a></li>
+                  
+              
+                  <li><a href="#deployment-steps">Deployment Steps</a></li>
+                  
+              
+                  <li><a href="#first-use">First Use</a></li>
+                  
+                      <li class="li-h3"><a href="#1-sign-in-and-administrator-password">1. Sign-in and administrator password</a></li>
+                  
+                      <li class="li-h3"><a href="#2-website-analytics-and-uptime-checks">2. Website analytics and uptime checks</a></li>
+                  
+                      <li class="li-h3"><a href="#3-server-status-and-status-pages">3. Server status and status pages</a></li>
+                  
+                      <li class="li-h3"><a href="#4-registration-and-login-rate-limiting">4. Registration and login rate limiting</a></li>
+                  
+                      <li class="li-h3"><a href="#5-data-persistence">5. Data persistence</a></li>
+                  
+                      <li class="li-h3"><a href="#6-runtime-settings">6. Runtime settings</a></li>
+                  
+              
+                  <li><a href="#parameters">Parameters</a></li>
+                  
+              
+                  <li><a href="#outputs">Outputs</a></li>
+                  
+              
+                  <li><a href="#security-notes">Security Notes</a></li>
+                  
+              
+                  <li><a href="#faq">FAQ</a></li>
+                  
+              
+                  <li><a href="#links">Links</a></li>
+                  
+              
+          
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="content theme-github">
+      
+      <div class="content-inner">        
+        
+        <h1 id="tianji-compute-nest-deployment-guide">Tianji Compute Nest Deployment Guide</h1>
+<h2 id="about-the-service">About the Service</h2>
+<p>Tianji is an Apache-2.0 licensed, self-hosted data insight platform. It combines website analytics, uptime monitoring, server status monitoring, public status pages, telemetry, and short links in one console, with a built-in visitor map and OpenAPI. It suits indie developers and small teams that want a private deployment.</p>
+<p>This Compute Nest service deploys Tianji on a single ECS instance. The ECS image already includes PostgreSQL and Docker Compose, and the first start runs the database migrations automatically.</p>
+<p>The entry point is port 12345 of the instance public IP. The administrator username is <code>admin</code>; the initial random password is shown in the service instance outputs.</p>
+<h2 id="billing">Billing</h2>
+<p>Using this template to build a service does not incur charges. Deploying a service instance incurs resource costs:</p>
+<ul>
+<li>ECS instance (minimum 2 vCPU, 4 GiB memory)</li>
+<li>System disk (fixed at 200 GiB ESSD)</li>
+<li>Public bandwidth (fixed at 5 Mbps)</li>
+</ul>
+<p>Both pay-as-you-go and subscription billing are supported. The estimated cost is shown before you confirm the order.</p>
+<h2 id="ram-permissions">RAM Permissions</h2>
+<p>If you create the service instance with a RAM user, attach the following policies to that user first.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AliyunECSFullAccess</td>
+<td>Manage ECS resources</td>
+</tr>
+<tr>
+<td>AliyunVPCFullAccess</td>
+<td>Manage VPC resources</td>
+</tr>
+<tr>
+<td>AliyunROSFullAccess</td>
+<td>Manage ROS resources</td>
+</tr>
+<tr>
+<td>AliyunComputeNestUserFullAccess</td>
+<td>Manage Compute Nest user-side resources</td>
+</tr>
+</tbody>
+</table>
+<h2 id="deployment-steps">Deployment Steps</h2>
+<ol>
+<li>Open the Compute Nest instance creation page, choose a region, and fill in the instance type and instance password. The public URL is optional and only used for absolute links in status pages and notifications. You can create a new VPC or use an existing VPC and vSwitch.</li>
+</ol>
+<p><a href="https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&amp;ServiceId=service-115b48dd1ae34100b2de">Deployment link</a></p>
+<p><img alt="Create service instance" src="../create-instance.png" /></p>
+<ol>
+<li>
+<p>Review the price, click <strong>Next: Confirm Order</strong>, accept the service agreement, and click <strong>Create Now</strong>.</p>
+</li>
+<li>
+<p>Wait until the instance is deployed. Then open the <strong>Outputs</strong> section of the instance details and note <code>tianji_12345_url</code>, the administrator username, and <code>AdminPassword</code>.</p>
+</li>
+<li>
+<p>Open the URL (<code>http://&lt;public-IP&gt;:12345</code>) and sign in as <code>admin</code> with the password from Outputs.</p>
+</li>
+</ol>
+<p><img alt="Tianji console" src="../app.png" /></p>
+<h2 id="first-use">First Use</h2>
+<h3 id="1-sign-in-and-administrator-password">1. Sign-in and administrator password</h3>
+<p>The upstream bootstrap creates a seed account <code>admin/admin</code>. The deployment script immediately rotates that default password to a random one and verifies that the old password no longer works. The final password is <code>AdminPassword</code> in the service instance outputs. To change it later, use the account settings in the top-right corner of the console.</p>
+<h3 id="2-website-analytics-and-uptime-checks">2. Website analytics and uptime checks</h3>
+<p>Create a website in the console to get the tracking snippet; embed it in your pages to start collecting traffic data. Create a monitor with a target URL and check interval to probe availability and response time on a schedule. Links in probes and notifications prefer the public URL you set at deployment.</p>
+<h3 id="3-server-status-and-status-pages">3. Server status and status pages</h3>
+<p>Generate a server token in the console and deploy the official agent on the hosts you want to monitor to report CPU, memory, and disk metrics. Status pages present availability to your users and can be published as needed.</p>
+<h3 id="4-registration-and-login-rate-limiting">4. Registration and login rate limiting</h3>
+<p><code>ALLOW_REGISTER</code> is fixed to <code>false</code>; the registration endpoint is hidden from the OpenAPI documentation and cannot be called. Login rate limiting depends on Redis, which is not included in this deployment, so it stays off as in the upstream minimal setup. The administrator password is a 32-character random string, making brute force impractical. To enable rate limiting, run your own Redis and add <code>REDIS_URL</code> to <code>/opt/tianji/.env</code>, then restart.</p>
+<h3 id="5-data-persistence">5. Data persistence</h3>
+<p>All business data lives in PostgreSQL, with the database directory on the system disk at <code>/opt/tianji/db</code>. Container restarts or rebuilds keep the data; releasing the service instance deletes the system disk and everything on it, so back up that directory regularly.</p>
+<h3 id="6-runtime-settings">6. Runtime settings</h3>
+<p>Edit <code>/opt/tianji/.env</code> on the instance and run:</p>
+<pre><code class="language-bash">cd /opt/tianji &amp;&amp; docker compose up -d
+</code></pre>
+<h2 id="parameters">Parameters</h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VpcOption</td>
+<td>Create a new VPC or use an existing one</td>
+<td>NewVPC</td>
+</tr>
+<tr>
+<td>VpcCidrBlock</td>
+<td>CIDR block of the new VPC</td>
+<td>192.168.0.0/16</td>
+</tr>
+<tr>
+<td>VSwitchCidrBlock</td>
+<td>CIDR block of the new vSwitch</td>
+<td>192.168.1.0/24</td>
+</tr>
+<tr>
+<td>EcsInstanceType</td>
+<td>ECS instance type (minimum 2 vCPU, 4 GiB)</td>
+<td>Required</td>
+</tr>
+<tr>
+<td>InstancePassword</td>
+<td>ECS instance login password</td>
+<td>Required</td>
+</tr>
+<tr>
+<td>PublicUrl</td>
+<td>Public URL (optional, used for status pages and notification links)</td>
+<td>Empty</td>
+</tr>
+<tr>
+<td>PayType</td>
+<td>Billing type</td>
+<td>PostPaid</td>
+</tr>
+<tr>
+<td>ZoneId</td>
+<td>Availability zone</td>
+<td>Required</td>
+</tr>
+<tr>
+<td>VpcId / VSwitchId</td>
+<td>Existing VPC and vSwitch IDs (when using an existing VPC)</td>
+<td>Empty</td>
+</tr>
+</tbody>
+</table>
+<h2 id="outputs">Outputs</h2>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tianji_12345_url</td>
+<td>Tianji URL (port 12345)</td>
+</tr>
+<tr>
+<td>AdminUsername</td>
+<td>Administrator username (<code>admin</code>)</td>
+</tr>
+<tr>
+<td>AdminPassword</td>
+<td>Random administrator password generated by rotation</td>
+</tr>
+<tr>
+<td>PasswordRotationNote</td>
+<td>Default password rotation details</td>
+</tr>
+<tr>
+<td>PublicUrlNote</td>
+<td>Purpose of the public URL and how to change it</td>
+</tr>
+<tr>
+<td>RegisterNote</td>
+<td>Registration switch details</td>
+</tr>
+<tr>
+<td>RateLimitNote</td>
+<td>Login rate limiting status</td>
+</tr>
+<tr>
+<td>EgressNote</td>
+<td>Outbound network behavior</td>
+</tr>
+<tr>
+<td>DataPersistenceNote</td>
+<td>Data locations and backup advice</td>
+</tr>
+<tr>
+<td>NonOfficialNote</td>
+<td>Relationship with the upstream project</td>
+</tr>
+<tr>
+<td>LicenseNote</td>
+<td>Licenses and third-party components</td>
+</tr>
+<tr>
+<td>InstanceSpecNote</td>
+<td>Instance sizing advice</td>
+</tr>
+</tbody>
+</table>
+<h2 id="security-notes">Security Notes</h2>
+<ul>
+<li>The service is exposed on port 12345 of the public IP; the template security group allows only that port. The administrator password is randomly generated, so store it safely.</li>
+<li>The instance makes outbound requests only after you configure them: uptime probe targets, AI gateway model endpoints, and external map tiles for the visitor map. IP geolocation uses the bundled offline GeoLite2 database and needs no outbound access.</li>
+<li>Registration is off by default. To allow self-registration, set <code>ALLOW_REGISTER</code> to <code>true</code> in <code>/opt/tianji/.env</code> and restart the containers, after assessing the risk.</li>
+<li>Browser-based probes (Puppeteer) can spike memory usage; choose a 4 GiB or larger instance type.</li>
+<li>This is a community edition packaged from the open-source Tianji project and has no affiliation with or endorsement from upstream msgbyte/tianji. The service icon is a generic placeholder. Upstream code is Apache-2.0; the bundled zeromq component is MPL-2.0; GeoLite2 data is provided by MaxMind under CC BY-SA 4.0.</li>
+</ul>
+<h2 id="faq">FAQ</h2>
+<p><strong>The password is rejected.</strong>
+Use username <code>admin</code> and the password shown in <code>AdminPassword</code> under Outputs. The default <code>admin/admin</code> has been rotated and no longer works.</p>
+<p><strong>Links in status pages or notifications are wrong.</strong>
+The <code>PublicUrl</code> parameter generates absolute links. Leaving it empty does not break any feature; you can later edit <code>PUBLIC_URL</code> in <code>/opt/tianji/.env</code> and restart the containers.</p>
+<p><strong>How do I let my team register?</strong>
+Registration is off and the endpoint is not callable. To enable it, set <code>ALLOW_REGISTER</code> to <code>true</code> in <code>/opt/tianji/.env</code> and run <code>docker compose up -d</code>.</p>
+<p><strong>Why does the first deployment take a while?</strong>
+The first start runs Prisma database migrations. Later restarts are much faster. The template already includes readiness and health checks.</p>
+<h2 id="links">Links</h2>
+<ul>
+<li>Upstream repository: https://github.com/msgbyte/tianji</li>
+<li>Upstream documentation: https://tianji.msgbyte.com/</li>
+<li>License: Apache-2.0 (bundled zeromq under MPL-2.0; GeoLite2 data under CC BY-SA 4.0)</li>
+</ul>
+        
+      </div>
+
+      <div class="copyrights">© 2009-2022 Aliyun.com 版权所有</div>
+    </div>
+  </div>
+  
+  <!--
+  MkDocs version      : 1.6.1
+  Docs Build Date UTC : 2026-12-03 02:33:22.686359+00:00
+  -->
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="计算巢是阿里云开放给企业应用服务商的服务管理平台。服务商能够在计算巢上发布私有化部署服务，为其客户提供云上软件一键部署的能力；同时也支持全托管模式的服务，赋能服务商托管其客户资源。">
+  <title>中文 - Aliyun 计算巢 x Tianji</title>
+
+  <link rel="shortcut icon" href="img/favicon.ico">
+
+  <link rel="stylesheet" href="https://unpkg.com/purecss@1.0.0/build/pure-min.css">
+  <link rel="stylesheet" href="css/theme.css">
+  
+
+  
+
+  
+  
+
+  
+    <script src="search/main.js"></script>
+  
+
+  
+
+  <script src="js/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</head>
+
+<body>
+  <div class="container">
+    <div class="nav">
+      <div class="nav-inner">
+        <div class="logo">
+          <img src="./img/logo-2x.png">
+        </div>
+        <div class="nav-list">
+          <ul>
+          
+              <li><a href="#tianji">Tianji 计算巢部署文档</a></li>
+              
+                  <li><a href="#_1">服务说明</a></li>
+                  
+              
+                  <li><a href="#_2">计费说明</a></li>
+                  
+              
+                  <li><a href="#ram">RAM账号所需权限</a></li>
+                  
+              
+                  <li><a href="#_3">服务实例部署流程</a></li>
+                  
+                      <li class="li-h3"><a href="#_4">部署步骤</a></li>
+                  
+              
+                  <li><a href="#_5">首次使用说明</a></li>
+                  
+                      <li class="li-h3"><a href="#1">1. 登录与管理员口令</a></li>
+                  
+                      <li class="li-h3"><a href="#2">2. 接入网站分析与拨测</a></li>
+                  
+                      <li class="li-h3"><a href="#3">3. 服务器状态与状态页</a></li>
+                  
+                      <li class="li-h3"><a href="#4">4. 注册与登录限流</a></li>
+                  
+                      <li class="li-h3"><a href="#5">5. 数据持久化</a></li>
+                  
+                      <li class="li-h3"><a href="#6">6. 修改运行参数</a></li>
+                  
+              
+                  <li><a href="#_6">参数说明</a></li>
+                  
+              
+                  <li><a href="#_7">输出说明</a></li>
+                  
+              
+                  <li><a href="#_8">安全与使用说明</a></li>
+                  
+              
+                  <li><a href="#_9">常见问题</a></li>
+                  
+              
+                  <li><a href="#_10">官方链接</a></li>
+                  
+              
+          
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="content theme-github">
+      
+      <div class="content-inner">        
+        
+        <h1 id="tianji">Tianji 计算巢部署文档</h1>
+<h2 id="_1">服务说明</h2>
+<p>Tianji 是一款 Apache-2.0 许可开源自托管的一体化数据洞察平台：把网站流量分析、可用性拨测、服务器状态监控、公开状态页、遥测与短链接集中在同一个控制台里，内置访客地图与 OpenAPI，适合独立开发者与中小团队私有化使用。</p>
+<p>本计算巢服务采用单机 ECS 部署，ECS 镜像内已预置 Tianji、PostgreSQL 与 Docker Compose 运行环境；首次启动会自动执行数据库迁移。</p>
+<p>访问入口为实例公网 IP 的 12345 端口，管理员用户名为 <code>admin</code>，初始随机口令在服务实例输出中查看。</p>
+<h2 id="_2">计费说明</h2>
+<p>通过此服务模板构建服务不产生费用。用户部署服务实例时，资源费用主要涉及：</p>
+<ul>
+<li>ECS 实例规格（最低 2 vCPU、4 GiB 内存）</li>
+<li>系统盘容量（模板固定 200 GiB ESSD）</li>
+<li>公网带宽（模板固定 5 Mbps）</li>
+</ul>
+<p>计费方式支持按量付费和包年包月，预估费用会在部署前实时展示。</p>
+<h2 id="ram">RAM账号所需权限</h2>
+<p>若使用 RAM 用户创建服务实例，需要在创建服务实例前为该 RAM 用户添加相应权限。</p>
+<table>
+<thead>
+<tr>
+<th>权限策略名称</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AliyunECSFullAccess</td>
+<td>管理云服务器 ECS 的权限</td>
+</tr>
+<tr>
+<td>AliyunVPCFullAccess</td>
+<td>管理专有网络 VPC 的权限</td>
+</tr>
+<tr>
+<td>AliyunROSFullAccess</td>
+<td>管理资源编排 ROS 的权限</td>
+</tr>
+<tr>
+<td>AliyunComputeNestUserFullAccess</td>
+<td>管理计算巢服务用户侧资源的权限</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">服务实例部署流程</h2>
+<h3 id="_4">部署步骤</h3>
+<ol>
+<li>打开计算巢服务实例创建页面，选择部署地域，填写实例规格、实例密码。公开访问地址为可选项，仅用于状态页与通知里的绝对外链。网络可选择新建 VPC，也可以选择已有的 VPC 与交换机。</li>
+</ol>
+<p><a href="https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&amp;ServiceId=service-115b48dd1ae34100b2de">部署链接</a></p>
+<p><img alt="创建服务实例" src="create-instance.png" /></p>
+<ol>
+<li>
+<p>确认询价明细后点击 <strong>下一步：确认订单</strong>，同意服务协议并点击 <strong>立即创建</strong>。</p>
+</li>
+<li>
+<p>等待服务实例部署完成。部署完成后，在服务实例详情页的 <strong>输出</strong> 区域查看 <code>tianji_12345_url</code> 访问地址、管理员用户名与 <code>AdminPassword</code>。</p>
+</li>
+<li>
+<p>用浏览器打开输出中的访问地址（<code>http://&lt;实例公网IP&gt;:12345</code>），使用用户名 <code>admin</code> 与输出中的管理员密码登录。</p>
+</li>
+</ol>
+<p><img alt="Tianji 控制台" src="app.png" /></p>
+<h2 id="_5">首次使用说明</h2>
+<h3 id="1">1. 登录与管理员口令</h3>
+<p>上游初始化脚本内置了 <code>admin/admin</code> 种子账号，部署脚本会在启动完成后立即把默认口令轮换为随机口令，并验证旧口令失效、新口令可登录。最终口令以服务实例输出的 <code>AdminPassword</code> 为准；如需修改，登录后在界面右上角的账户设置里操作。</p>
+<h3 id="2">2. 接入网站分析与拨测</h3>
+<p>在控制台新建网站（Website）即可拿到统计脚本，嵌入页面后开始收集访问数据；在「Monitor」中新建拨测任务，填写目标地址与检查间隔，即可定时探测可用性与响应时间。拨测与通知里的跳转链接会优先使用部署参数中的公开访问地址。</p>
+<h3 id="3">3. 服务器状态与状态页</h3>
+<p>在控制台生成服务器接入令牌，把官方 Agent 部署到被监控主机即可上报 CPU、内存、磁盘等指标；状态页（Status Page）用于对外展示服务可用性，可按需公开。</p>
+<h3 id="4">4. 注册与登录限流</h3>
+<p>注册开关 <code>ALLOW_REGISTER</code> 已固定为 <code>false</code>，注册接口在 OpenAPI 文档中不可见且不可调用。登录限流依赖 Redis，本部署未内置 Redis，因此与上游最小部署一致处于关闭状态；管理员口令为 32 位随机串，暴力破解在时间上不可行。如需开启限流，请自建 Redis 并在 <code>/opt/tianji/.env</code> 追加 <code>REDIS_URL</code> 后重启。</p>
+<h3 id="5">5. 数据持久化</h3>
+<p>全部业务数据保存在 PostgreSQL 中，数据库目录落盘在实例系统盘的 <code>/opt/tianji/db</code>，容器重启或重建不会丢数据；释放服务实例会连同系统盘一起删除，请提前自行备份该目录。</p>
+<h3 id="6">6. 修改运行参数</h3>
+<p>登录实例编辑 <code>/opt/tianji/.env</code>，然后执行：</p>
+<pre><code class="language-bash">cd /opt/tianji &amp;&amp; docker compose up -d
+</code></pre>
+<h2 id="_6">参数说明</h2>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VpcOption</td>
+<td>网络类型，新建 VPC 或使用已有 VPC</td>
+<td>NewVPC</td>
+</tr>
+<tr>
+<td>VpcCidrBlock</td>
+<td>新建 VPC 的网段</td>
+<td>192.168.0.0/16</td>
+</tr>
+<tr>
+<td>VSwitchCidrBlock</td>
+<td>新建交换机的网段</td>
+<td>192.168.1.0/24</td>
+</tr>
+<tr>
+<td>EcsInstanceType</td>
+<td>ECS 实例规格，最低 2 vCPU 4 GiB</td>
+<td>无</td>
+</tr>
+<tr>
+<td>InstancePassword</td>
+<td>实例登录密码</td>
+<td>无</td>
+</tr>
+<tr>
+<td>PublicUrl</td>
+<td>公开访问地址（可选，用于状态页与通知外链）</td>
+<td>空</td>
+</tr>
+<tr>
+<td>PayType</td>
+<td>付费类型</td>
+<td>PostPaid</td>
+</tr>
+<tr>
+<td>ZoneId</td>
+<td>可用区</td>
+<td>无</td>
+</tr>
+<tr>
+<td>VpcId / VSwitchId</td>
+<td>已有 VPC 与交换机 ID（选择已有 VPC 时填写）</td>
+<td>空</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_7">输出说明</h2>
+<table>
+<thead>
+<tr>
+<th>输出</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tianji_12345_url</td>
+<td>Tianji 访问地址（端口 12345）</td>
+</tr>
+<tr>
+<td>AdminUsername</td>
+<td>管理员用户名（admin）</td>
+</tr>
+<tr>
+<td>AdminPassword</td>
+<td>部署后轮换生成的随机管理员口令</td>
+</tr>
+<tr>
+<td>PasswordRotationNote</td>
+<td>默认口令轮换说明</td>
+</tr>
+<tr>
+<td>PublicUrlNote</td>
+<td>公开访问地址用途与修改方式</td>
+</tr>
+<tr>
+<td>RegisterNote</td>
+<td>注册开关说明</td>
+</tr>
+<tr>
+<td>RateLimitNote</td>
+<td>登录限流状态说明</td>
+</tr>
+<tr>
+<td>EgressNote</td>
+<td>出网行为说明</td>
+</tr>
+<tr>
+<td>DataPersistenceNote</td>
+<td>数据目录与备份说明</td>
+</tr>
+<tr>
+<td>NonOfficialNote</td>
+<td>社区版与上游关系说明</td>
+</tr>
+<tr>
+<td>LicenseNote</td>
+<td>开源许可与第三方组件说明</td>
+</tr>
+<tr>
+<td>InstanceSpecNote</td>
+<td>实例规格建议</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">安全与使用说明</h2>
+<ul>
+<li>访问地址为实例公网 IP 的 12345 端口，模板安全组只放行该端口；管理员口令为随机生成，请妥善保存。</li>
+<li>实例只在你主动配置后才会对外发起请求，包括可用性拨测的目标地址、AI 网关调用的大模型端点、访客地图加载的外部地图瓦片；IP 归属地解析使用镜像内置 GeoLite2 离线库，无需出网。</li>
+<li>注册默认关闭；如需开放自助注册，编辑 <code>/opt/tianji/.env</code> 将 <code>ALLOW_REGISTER</code> 改为 <code>true</code> 后重启容器，并自行评估开放注册带来的风险。</li>
+<li>启用浏览器截图类拨测（Puppeteer）时内存占用会瞬时升高，建议选择 4 GiB 以上规格。</li>
+<li>本服务为基于开源项目 Tianji 打包的社区版，与上游 msgbyte/tianji 无隶属或背书关系；服务图标为通用占位图标。上游代码适用 Apache-2.0，内置 zeromq 组件适用 MPL-2.0，GeoLite2 地理库由 MaxMind 提供（CC BY-SA 4.0）。</li>
+</ul>
+<h2 id="_9">常见问题</h2>
+<p><strong>登录提示口令错误？</strong>
+用户名为 <code>admin</code>，口令以服务实例输出的 <code>AdminPassword</code> 为准；默认的 <code>admin/admin</code> 已在部署时被轮换失效。</p>
+<p><strong>状态页或通知里的链接不对？</strong>
+部署参数 <code>PublicUrl</code> 用于生成绝对外链；留空不影响功能，后续可编辑 <code>/opt/tianji/.env</code> 中的 <code>PUBLIC_URL</code> 并重启容器修改。</p>
+<p><strong>需要开放团队成员注册？</strong>
+注册默认关闭且注册接口不可调用。如需开放，编辑 <code>/opt/tianji/.env</code> 将 <code>ALLOW_REGISTER</code> 改为 <code>true</code> 后执行 <code>docker compose up -d</code>。</p>
+<p><strong>首次部署等待时间较长？</strong>
+首次启动会先执行 Prisma 数据库迁移，之后重启会快很多；部署脚本已内置就绪检查与健康检查。</p>
+<h2 id="_10">官方链接</h2>
+<ul>
+<li>官方仓库：https://github.com/msgbyte/tianji</li>
+<li>官方文档：https://tianji.msgbyte.com/</li>
+<li>许可证：Apache-2.0（内置 zeromq 为 MPL-2.0，GeoLite2 数据为 CC BY-SA 4.0）</li>
+</ul>
+        
+      </div>
+
+      <div class="copyrights">© 2009-2022 Aliyun.com 版权所有</div>
+    </div>
+  </div>
+  
+  <!--
+  MkDocs version      : 1.6.1
+  Docs Build Date UTC : 2026-12-03 02:33:22.665770+00:00
+  -->
+</body>
+</html>
